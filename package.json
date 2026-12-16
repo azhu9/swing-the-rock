@@ -1,0 +1,10 @@
+{
+  "name": "swing-the-rock",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/make.js",
+    "start": "node tools/make.js && node tools/serve.js",
+    "test": "node tests/links.js"
+  }
+}
