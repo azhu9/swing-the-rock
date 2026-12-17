@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node tools/make.js",
     "start": "node tools/make.js && node tools/serve.js",
-    "test": "node tests/links.js"
+    "test": "node tests/links.js && node tests/game.js",
+    "days": "node tools/days.js"
   }
 }

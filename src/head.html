@@ -1,65 +1,187 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swing the Rock</title>
-<meta name="claude:search" content="A daily NBA puzzle game. Start from one role player and drag four link tiles, such as same franchise or both All-Stars, to connect five players into a lineup, then see how many playoff rounds it wins. Two helps per board reroll a link, reroll the starter or show five answers. A hardwood court with jerseys, a tile rack and a book of 35 links. Similar in spirit to Wordle, Connections and 82-0 team builders.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<meta name="description" content="A daily NBA passing puzzle. Move the ball through five players with four passes, then take your lineup through the playoffs.">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="preload" href="fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#8e1f2f,#3b0d17);--wood:light-dark(#e9b978,#8a5a2c);--wood2:light-dark(#dfa963,#7c4f25);--line:light-dark(#fff6e6,#f3dcb8);--card:light-dark(#fffaf1,#221314);--ink:light-dark(#2a1013,#fbeedd);--mute:light-dark(#6d4a45,#cfae9c);--hot:light-dark(#d9480f,#ff8a3d);--on:#fff6ea;--hotink:light-dark(#fff,#2a1013)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:'Big Shoulders';src:url(fonts/big-shoulders.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Saira;src:url(fonts/saira.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Marker;src:url(fonts/permanent-marker.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;
+--night:#0b0f1a;--night2:#151c2e;--cream:#f6efe2;--mute:#a9a39a;
+--wood:#dcA466;--wood2:#cf9354;--wood3:#e6b57c;--line:#fffaf0;--paint:#b8432a;
+--card:#fbf6ec;--ink:#1d1611;--ink2:#6b5a4c;
+--ball:#f26b1d;--ball2:#c9520f;--ballink:#1d1611;
+--led:#ffb21a;--ledoff:#2b2110;--board:#1c2621;--board2:#243029;--chalk:#eef0e6;--red:#ff5a4a;
+--display:'Big Shoulders','Arial Narrow',sans-serif;--body:Saira,'Segoe UI',sans-serif;--marker:Marker,'Comic Sans MS',cursive}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--on);font:16px/1.45 Saira,'Segoe UI',sans-serif;overflow-x:clip}
-h1,h2,h3,.big,button,.tile b{font-family:'Saira Extra Condensed','Arial Narrow',sans-serif;font-weight:800;line-height:1.05;margin:0}
-p{margin:0}button{font-size:21px;min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:var(--hot);color:var(--hotink);cursor:pointer}
-button.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--line);outline-offset:2px}
-main,header,.book{max-width:1120px;margin:auto;padding:0 16px}[hidden]{display:none!important}
+html{background:var(--night)}
+body{margin:0;color:var(--cream);font:16px/1.45 var(--body);overflow-x:clip;min-height:100vh;
+background:radial-gradient(ellipse 70% 45% at 50% -8%,#3a4466 0,#1a2136 45%,transparent 75%),radial-gradient(circle at 15% 8%,#ffb21a14 0,transparent 18%),radial-gradient(circle at 85% 8%,#ffb21a14 0,transparent 18%),var(--night)}
+h1,h2,h3,.big,button,.tile b{font-family:var(--display);font-weight:900;line-height:1;margin:0;letter-spacing:.01em}
+h2{text-transform:uppercase}
+p{margin:0}
+button{font-size:21px;min-height:44px;border:0;border-radius:8px;padding:8px 16px;background:var(--ball);color:var(--ballink);cursor:pointer;text-transform:uppercase;transition:transform .12s,filter .12s}
+button:hover:not(:disabled){filter:brightness(1.08)}button:active:not(:disabled){transform:translateY(1px) scale(.98)}
+button.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--led);outline-offset:2px}
+main,header,.book{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
+.marker{font-family:var(--marker);font-weight:400;text-transform:none;letter-spacing:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>header{display:flex;flex-wrap:wrap;align-items:end;gap:6px 20px;padding-top:18px;padding-bottom:14px}h1{font-size:clamp(38px,7vw,52px)}header p{flex:1 1 280px;max-width:56ch}header div{display:flex;flex-wrap:wrap;gap:8px}</style>
-<header><h1>Swing the Rock</h1><p id="sub">Build a five-man team from one role player. Each new player must connect to the one before.</p><div><button class="alt" id="daily" hidden>Today’s board</button><button class="alt" id="shuffle">Random board</button></div></header>
-<style>
-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:28px}
-.court{position:relative;border-radius:12px;padding:16px;background:repeating-linear-gradient(90deg,var(--wood) 0 46px,var(--wood2) 46px 48px);color:var(--ink);overflow:hidden;box-shadow:inset 0 0 0 5px var(--line)}
-.court>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.75}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-top:20px;padding-bottom:18px}
+.logo{display:flex;flex-direction:column;gap:2px}
+h1{font-size:clamp(44px,8vw,72px);text-transform:uppercase;font-style:italic;letter-spacing:-.01em;display:flex;align-items:center;line-height:.86;text-shadow:0 4px 0 #000a}
+h1 .o{display:inline-block;width:.72em;height:.72em;margin:0 .02em;transform:translateY(.02em);animation:spin 9s linear infinite}
+h1 .o svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 0 #000a)}
+h1 em{color:var(--ball);font-style:inherit}
+.tag{font-family:var(--marker);color:var(--led);font-size:17px;transform:rotate(-1.5deg);transform-origin:left}
+#sub{flex:1 1 260px;max-width:52ch;color:#d9d2c6;font-size:15px}
+header nav{display:flex;flex-wrap:wrap;gap:8px}header nav .m{display:none}header nav button{font-size:18px;padding:6px 14px;min-height:40px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* layout */
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start;padding-bottom:28px}
+.side{display:grid;gap:18px}
+
+/* court */
+.court{position:relative;border-radius:14px;padding:18px 16px;color:var(--ink);overflow:hidden;
+background:linear-gradient(180deg,#fff2 0,transparent 30%,#0001 100%),repeating-linear-gradient(90deg,transparent 0 47px,#0000000f 47px 48px),repeating-linear-gradient(90deg,var(--wood) 0 24px,var(--wood3) 24px 26px,var(--wood2) 26px 48px,var(--wood) 48px 96px);
+box-shadow:inset 0 0 0 6px var(--line),inset 0 0 0 10px #8a4b1c,0 20px 50px #0008}
+.court>svg{position:absolute;inset:0;width:100%;height:100%}
+.court>svg .paint{fill:var(--paint);opacity:.55}
+.court>svg .lines{fill:none;stroke:var(--line);stroke-width:4;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.4s .2s ease-out forwards;opacity:.85}
+@keyframes draw{to{stroke-dashoffset:0}}
 #chain{position:relative;display:grid}
-.man{display:grid;grid-template-columns:58px 1fr auto auto;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:8px 10px;min-height:76px;box-shadow:0 3px 0 #0003}
-.man svg{width:58px;height:60px;display:block}.man h3{font-size:25px}.man small{font-size:14px;color:var(--mute);display:block;line-height:1.3}.man .big{font-size:38px}
-.x{background:none;color:var(--mute);width:44px;padding:0;font-size:26px}
-.ghost{background:color-mix(in srgb,var(--card) 45%,transparent);box-shadow:inset 0 0 0 2px var(--line);display:flex;justify-content:center;min-height:54px;font-weight:600}
-.gap{min-height:46px;margin:0 0 0 24px;border-left:6px solid var(--line);display:flex;align-items:center;padding:6px 10px;gap:8px;font-size:15px;font-weight:600}
-.gap.open{min-height:62px}.drop{flex:1;border:3px dashed var(--ink);border-radius:8px;padding:8px 12px;background:color-mix(in srgb,var(--card) 60%,transparent)}.drop.over{background:var(--hot);color:var(--hotink);border-style:solid}
-.gap b{background:var(--ink);color:var(--card);border-radius:6px;padding:3px 9px;font:800 18px 'Saira Extra Condensed','Arial Narrow',sans-serif;white-space:nowrap;flex:none}
-.gap span{background:color-mix(in srgb,var(--card) 82%,transparent);padding:2px 8px;border-radius:6px}
-.pick{background:var(--card);border-radius:10px;padding:12px;display:grid;gap:8px;box-shadow:0 0 0 3px var(--hot)}
-.pick input{font:600 17px Saira,sans-serif;width:100%;min-height:46px;border-radius:8px;border:2px solid var(--mute);background:transparent;color:inherit;padding:8px 12px}
-.opts{display:grid;gap:4px}.opts button{font:600 16px Saira,sans-serif;text-align:left;background:color-mix(in srgb,var(--ink) 8%,transparent);color:inherit;display:flex;justify-content:space-between;gap:8px}.opts small{font-weight:400;color:var(--mute);white-space:nowrap}.opts .sel{background:var(--hot);color:var(--hotink)}.opts .sel small{color:inherit}
+.man{position:relative;display:grid;grid-template-columns:58px 1fr auto auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:8px 10px;min-height:78px;box-shadow:0 4px 0 #0004,0 10px 20px #0002}
+.man svg{width:58px;height:60px;display:block}.man h3{font-size:28px;text-transform:uppercase}.man small{font-size:14px;color:var(--ink2);display:block;line-height:1.3}
+.man .big{font-size:40px;min-width:56px;text-align:center}
+.man .big small{font:600 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.man.new{animation:catch .45s .38s cubic-bezier(.3,1.6,.5,1) both}.man.flip{animation:flip .5s ease}
+@keyframes catch{0%{transform:scale(.92) translateY(-6px);opacity:.3}100%{transform:none;opacity:1}}
+.x{background:none;color:var(--ink2);width:44px;padding:0;font-size:28px}
+.ghost{background:#fbf6ec30;box-shadow:inset 0 0 0 2px #fffaf0aa;display:flex;justify-content:center;align-items:center;min-height:56px;font:800 20px var(--display);text-transform:uppercase;color:#3b2a1c;letter-spacing:.06em}
+.gap{position:relative;min-height:48px;margin:0 0 0 28px;padding:6px 10px 6px 18px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;flex-wrap:wrap}
+.gap::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:4px dashed var(--line)}
+.gap.open{min-height:66px}
+.drop{flex:1;border:3px dashed var(--ink);border-radius:10px;padding:10px 12px;background:#fbf6ecb0;font-weight:600}.drop.over{background:var(--ball);border-style:solid;transform:scale(1.02)}
+.drop{transition:transform .15s,background .15s}
+.gap b{background:var(--ink);color:var(--card);border-radius:6px;padding:4px 10px;font:900 18px var(--display);text-transform:uppercase;white-space:nowrap;flex:none}
+.gap span{background:#fbf6ecd9;padding:2px 8px;border-radius:6px}
+.gap .nl{font-family:var(--marker);background:var(--led);color:var(--ink);padding:2px 10px;transform:rotate(-3deg);font-size:15px;box-shadow:0 2px 0 #0003}
+.gap.fresh b,.gap.fresh span{animation:stamp .4s cubic-bezier(.3,1.6,.5,1) both}.gap.fresh span{animation-delay:.08s}.gap.fresh .nl{animation-delay:.2s}
+@keyframes stamp{0%{transform:scale(1.6) rotate(-6deg);opacity:0}100%{opacity:1}}
+.pick{background:var(--card);border-radius:12px;padding:12px;display:grid;gap:8px;box-shadow:0 0 0 3px var(--ball),0 10px 24px #0003}
+.pick input{font:600 17px var(--body);width:100%;min-height:48px;border-radius:8px;border:2px solid var(--ink2);background:#fff;color:var(--ink);padding:8px 12px}
+.pick input:focus{border-color:var(--ball);outline:none;box-shadow:0 0 0 3px #f26b1d55}
+.pick.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-1deg)}40%{transform:translateX(9px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.opts{display:grid;gap:4px}.opts button{font:600 16px var(--body);text-transform:none;text-align:left;background:#1d16110d;color:inherit;display:flex;justify-content:space-between;gap:8px}.opts small{font-weight:400;color:var(--ink2);white-space:nowrap}.opts .sel{background:var(--ball)}.opts .sel small{color:inherit}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.msg{font-weight:600}.pick .row button{font-size:18px}
-.side{display:grid;gap:14px}.panel{background:var(--card);color:var(--ink);border-radius:12px;padding:14px}.panel h2{font-size:24px;margin-bottom:8px}
+.stampfx{position:absolute;z-index:5;pointer-events:none;font:400 44px var(--marker);color:var(--red);border:4px solid currentColor;border-radius:10px;padding:0 14px;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;background:#fbf6ecee}
+.stampfx.good{color:#0e7a3e}
+#ball{position:absolute;z-index:4;width:36px;height:36px;left:0;top:0;pointer-events:none;transition:opacity .3s}
+#ball .dribble{width:100%;height:100%;animation:dribble 1.1s cubic-bezier(.5,0,.5,1) infinite}
+#ball svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px #0006)}
+@keyframes dribble{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px)}50%{transform:translateY(-7px) scale(1.03,.97)}}
+
+/* clipboard */
+.panel{border-radius:14px;padding:16px}
+.clip{position:relative;background:linear-gradient(160deg,var(--board2),var(--board));color:var(--chalk);box-shadow:inset 0 0 0 3px #ffffff14,inset 0 0 40px #0006,0 0 0 8px #6b4a2b,0 0 0 10px #4d331c,0 20px 40px #0008;margin-top:14px}
+.clip::before{content:'';position:absolute;top:-22px;left:50%;width:120px;height:30px;transform:translateX(-50%);border-radius:6px 6px 10px 10px;background:linear-gradient(#d6d9de,#8d939c);box-shadow:0 3px 0 #0005,inset 0 2px 0 #fff8}
+.clip h2{font-size:26px;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.clip h2 small{font:400 15px var(--marker);text-transform:none;color:var(--led)}
 #rack{display:grid;gap:8px}
-.tile{display:block;width:100%;text-align:left;background:var(--hot);color:var(--hotink);border-radius:8px;padding:9px 12px;box-shadow:0 3px 0 #0004;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.tile b{display:block;font-size:22px}.tile span{font:400 14px/1.3 Saira,sans-serif;display:block}.tile.used{opacity:.35;box-shadow:none;cursor:default}
-.tile.fly{position:fixed;z-index:9;pointer-events:none;width:240px;transform:translate(-50%,-60%) rotate(-3deg)}
-.lad{display:grid;gap:6px;font-size:15px}.lad div{position:relative;display:flex;justify-content:space-between;padding:7px 10px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-weight:600}.lad .w{background:var(--ink);color:var(--card)}.lad .l{box-shadow:inset 0 0 0 2px var(--hot)}
-.pw{display:flex;align-items:baseline;gap:10px}.pw .big{font-size:52px;flex:none}.note{font-size:14px;color:var(--mute)}
-.tile{display:flex;flex-direction:column;justify-content:flex-start}
-.slotrow{display:grid;grid-template-columns:1fr 44px;gap:6px}.re{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);padding:0;width:44px;display:grid;place-items:center}
-.man .re{height:44px}.man .re svg{width:24px;height:24px}
-.helps{margin-top:12px;display:grid;gap:4px}#helps{display:flex;align-items:center;gap:8px;font-size:17px}.pips{display:flex;gap:5px}.pips i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--hot)}.pips .on{background:var(--hot)}
-@media(max-width:640px){.man .re{width:40px}.gap{flex-wrap:wrap}main{grid-template-columns:minmax(0,1fr)}.side{display:contents}.panel.rk{order:-1}.tile span{font-size:13px}.tile{padding:8px 10px}.man{grid-template-columns:48px 1fr auto 40px;gap:8px}.man svg{width:48px;height:50px}.man h3{font-size:22px}.man .big{font-size:32px}}
-</style>
-<main>
-<section class="court" aria-label="Your lineup"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="var(--line)" stroke-width="4"><g vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M0 50H100M33 0V22H67V0M33 100V78H67V100M8 0V10C8 42 92 42 92 10V0M8 100V90C8 58 92 58 92 90V100"/></g></svg><div id="chain"><p>Loading players…</p></div></section>
-<div class="side">
-<section class="panel rk"><h2>Your four links</h2><div id="rack"></div><div class="helps"><div id="helps"></div><p class="note">Use one to reroll a link, reroll your starter, or show five players who fit.</p></div></section>
-<section class="panel"><h2 id="pt">Team power</h2><div id="score"></div></section>
-</div></main>
-<style>
-.book{padding-bottom:44px}.book h2{font-size:34px;margin:8px 0 4px}.book h3{font-size:24px;margin:20px 0 8px}
+.slotrow{display:grid;grid-template-columns:1fr 44px;gap:6px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;text-transform:none;border-radius:10px;padding:9px 12px 9px 14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden;
+background:radial-gradient(circle at calc(100% + 26px) 50%,transparent 38px,#0000002e 39px,#0000002e 41px,transparent 42px),radial-gradient(circle at calc(100% + 26px) 50%,transparent 58px,#00000018 59px,#00000018 60px,transparent 61px),var(--ball);color:var(--ballink);box-shadow:0 4px 0 var(--ball2),0 8px 14px #0005;transition:transform .15s,box-shadow .15s}
+.tile:hover:not(:disabled){transform:translateY(-2px) rotate(-.6deg);box-shadow:0 6px 0 var(--ball2),0 12px 18px #0005}
+.tile b{display:block;font-size:23px;text-transform:uppercase}.tile span{font:400 14px/1.3 var(--body);display:block}
+.tile.used{background:#ffffff10;color:#eef0e680;box-shadow:inset 0 0 0 2px #eef0e640;cursor:default}
+.tile.used b{text-decoration:line-through;text-decoration-thickness:2px}
+.tile.fly{position:fixed;z-index:20;pointer-events:none;width:240px;margin:0;transform:translate(-50%,-60%) rotate(-4deg) scale(1.04);box-shadow:0 18px 30px #0008}
+.tile.flip{animation:flip .5s ease}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.re{background:#ffffff14;color:var(--chalk);padding:0;width:44px;display:grid;place-items:center}
+.man .re{background:#1d16111a;color:var(--ink);height:44px}.re svg,.man .re svg{width:22px;height:22px}
+.helps{margin-top:14px;display:grid;gap:4px}
+#helps{display:flex;align-items:center;gap:10px;font:900 20px var(--display);text-transform:uppercase}
+.pips{display:flex;gap:6px}.pips i{width:26px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 2px var(--led)}.pips .on{background:var(--led);box-shadow:0 0 10px #ffb21a88}
+.note{font-size:14px;color:var(--mute)}.clip .note{color:#c6cbbd}
+
+/* scoreboard */
+.score{background:linear-gradient(#141414,#070707);color:var(--cream);box-shadow:inset 0 0 0 3px #2a2a2a,inset 0 0 0 6px #0b0b0b,0 20px 40px #0008}
+.score h2{font-size:24px;color:#d6d0c6;letter-spacing:.06em}
+.led{font:900 76px/1 var(--display);color:var(--led);font-variant-numeric:tabular-nums;text-shadow:0 0 14px #ffb21a99,0 0 2px #ffcf6b;position:relative;letter-spacing:.02em;flex:none}
+.led::before{content:attr(data-ghost);position:absolute;inset:0;color:var(--ledoff);text-shadow:none;z-index:-1}
+.ledwrap{position:relative;z-index:0;display:flex;align-items:flex-end;gap:14px;margin:6px 0 4px}
+.score .note{color:#b3aca1}
+.lad{display:grid;gap:6px;font-size:15px;margin-top:8px}
+.lad>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:8px 10px;border-radius:8px;background:#ffffff0c;font-weight:600;box-shadow:inset 0 0 0 1px #ffffff12;transition:background .3s,box-shadow .3s}
+.lad .rd{font:900 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#9b958c;display:block}
+.lad .opp{font-variant-numeric:tabular-nums;color:var(--led);font:900 22px var(--display)}
+.lad .games{grid-column:1/-1;display:flex;gap:5px;min-height:0}
+.lad .games i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:900 10px var(--display);font-style:normal}.lad .games.anim i{animation:pop .25s cubic-bezier(.3,1.8,.5,1) both}
+.lad .games b{margin-left:auto;font:900 17px var(--display);letter-spacing:.06em;text-transform:uppercase}.lad .w .games b{color:#7fe0a0}.lad .l .games b{color:var(--red)}
+.lad .games .W{background:var(--led);color:#000}.lad .games .L{box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.lad .live{background:#ffb21a1f;box-shadow:inset 0 0 0 2px var(--led)}
+.lad .w{background:#ffb21a26;box-shadow:inset 0 0 0 2px #ffb21a88}.lad .w .opp{color:#7fe0a0}.lad .l{box-shadow:inset 0 0 0 2px var(--red);background:#ff5a4a14}.lad .l .opp{color:var(--red)}
+.lad .out{opacity:.35}
+.res{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
+.locked{margin-top:10px;padding:8px 10px;border-radius:8px;background:#ffb21a18;box-shadow:inset 0 0 0 1px #ffb21a55;font-size:14px}
+.bestfive{margin-top:16px;font-size:15px}.bestfive h3{font-size:22px;text-transform:uppercase;color:var(--led);margin-bottom:6px}
+.score .row button{font-size:19px}
+.confetti{position:fixed;z-index:30;pointer-events:none;width:10px;height:14px;border-radius:2px}
+
+/* playbook */
+.book{padding-bottom:44px}
+.pb{background:linear-gradient(160deg,var(--board2),var(--board));color:var(--chalk);border-radius:14px;padding:18px;box-shadow:inset 0 0 0 3px #ffffff14,inset 0 0 50px #0007,0 0 0 8px #6b4a2b,0 0 0 10px #4d331c}
+.pb h2{font-size:40px}.pb>p{color:#c6cbbd;max-width:70ch}
+.book h3{font-size:24px;margin:22px 0 10px;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.book h3 i{font:400 14px var(--marker);color:var(--led);text-transform:none;font-style:normal}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
-.links button{font:400 14px/1.35 Saira,sans-serif;text-align:left;background:#0003;color:inherit;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-start}.links b{font:800 21px/1.1 'Saira Extra Condensed','Arial Narrow',sans-serif;display:block}
-.links [aria-pressed=true]{background:var(--line);color:#2a1013}
-.bar.on{position:sticky;bottom:0}.bar{background:var(--bg);padding:10px 0;margin-top:14px}
-</style>
-<section class="book"><h2>All 35 links</h2><p>Daily and random boards use two easy links and two medium ones. Or tap any four to build your own board.</p><div id="book"></div><div class="bar row"><button id="custom" disabled>Pick four links</button><span id="cn"></span></div>
-<p class="note" style="color:inherit;margin-top:12px">Career data runs to the current season. Awards and All-NBA run through 2024–25, titles through 2026. Player ratings and opponent strengths are this game’s own, based on each player’s best three seasons. Unofficial, not affiliated with the NBA.</p></section>
+.links button{font:400 14px/1.35 var(--body);text-transform:none;text-align:left;background:#ffffff0a;color:inherit;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-start;box-shadow:inset 0 0 0 1px #eef0e62a}
+.links b{font:900 21px/1.1 var(--display);text-transform:uppercase;display:block}
+.links [aria-pressed=true]{background:var(--chalk);color:var(--ink);box-shadow:0 0 0 3px var(--led)}
+.bar{background:var(--board);padding:10px 0;margin-top:14px}.bar.on{position:sticky;bottom:0}
+.fine{color:#8f897f;font-size:13px;margin-top:14px}
+
+/* dialogs */
+dialog{border:0;border-radius:16px;padding:0;max-width:min(480px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px #000c}
+dialog::backdrop{background:#05070dcc;backdrop-filter:blur(3px)}
+dialog[open]{animation:rise .3s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rise{0%{transform:translateY(20px) scale(.96);opacity:0}}
+.dl{padding:22px}.dl h2{font-size:36px;margin-bottom:8px}.dl p{margin-bottom:10px}
+.steps{display:flex;gap:6px;margin:6px 0 14px}.steps i{flex:1;height:5px;border-radius:3px;background:#1d161122}.steps .on{background:var(--ball)}
+.art{height:120px;border-radius:12px;margin-bottom:14px;background:repeating-linear-gradient(90deg,var(--wood) 0 24px,var(--wood3) 24px 26px,var(--wood2) 26px 48px);display:grid;place-items:center;box-shadow:inset 0 0 0 4px var(--line);overflow:hidden}
+.art svg{width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:10px 0 16px}
+.stats b{display:block;font:900 38px var(--display);color:var(--ball2)}.stats span{font-size:12px;color:var(--ink2);line-height:1.2;display:block}
+.dist{display:grid;gap:5px;font-size:14px}.dist div{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}
+.dist em{font-style:normal;background:#1d161126;border-radius:4px;padding:1px 8px;text-align:right;font-weight:600;min-width:28px}.dist .me em{background:var(--ball);color:var(--ink)}
+
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.side{display:contents}.clip{order:-1}}
+@media(max-width:640px){.tile span{font-size:13px}.tile{padding:8px 10px}.man{grid-template-columns:46px 1fr auto 40px;gap:8px}.man svg{width:46px;height:50px}.man h3{font-size:23px}.man .big{font-size:32px;min-width:40px}.man .re{width:40px}.gap{margin-left:20px}.led{font-size:62px}.stats b{font-size:30px}header{padding-top:14px}header nav{gap:6px}header nav button{font-size:16px;padding:4px 12px;min-height:40px}header nav .w{display:none}header nav .m{display:inline}}
+</style></head><body>
+<header>
+<div class="logo"><h1 aria-label="Swing the Rock">Swing the R<span class="o" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="#f26b1d" stroke="#1d1611" stroke-width="2.2"/><g fill="none" stroke="#1d1611" stroke-width="2"><path d="M20 1.5v37M1.5 20h37"/><path d="M7 7c6 5 6 21 0 26M33 7c-6 5-6 21 0 26"/></g><circle cx="13" cy="12" r="4" fill="#fff" opacity=".25"/></svg></span>ck</h1><span class="tag">a daily passing puzzle</span></div>
+<p id="sub">Move the ball through five players. Every pass needs a real connection.</p>
+<nav><button class="alt" id="how"><span class="w">How to play</span><span class="m">Rules</span></button><button class="alt" id="statsbtn">Stats</button><button class="alt" id="daily" hidden>Today<span class="w">’s board</span></button><button class="alt" id="shuffle">Random<span class="w"> board</span></button></nav>
+</header>
+<main>
+<section class="court" aria-label="Your lineup"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="paint" d="M33 0V22H67V0ZM33 100V78H67V100Z"/><path class="lines" vector-effect="non-scaling-stroke" d="M0 50H100M33 0V22H67V0M33 100V78H67V100M8 0V10C8 42 92 42 92 10V0M8 100V90C8 58 92 58 92 90V100M42 50a8 8 0 0 0 16 0a8 8 0 0 0 -16 0"/></svg>
+<div id="chain"><p>Warming up…</p></div>
+<div id="ball" aria-hidden="true" hidden><div class="dribble"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="#f26b1d" stroke="#1d1611" stroke-width="2.2"/><g fill="none" stroke="#1d1611" stroke-width="2"><path d="M20 1.5v37M1.5 20h37"/><path d="M7 7c6 5 6 21 0 26M33 7c-6 5-6 21 0 26"/></g><circle cx="13" cy="12" r="4" fill="#fff" opacity=".3"/></svg></div></div>
+</section>
+<div class="side">
+<section class="panel clip"><h2>Your four passes <small>use each once</small></h2><div id="rack"></div><div class="helps"><div id="helps"></div><p class="note">Spend a timeout to redraw a pass, swap your starter before the first pass, or see five players who fit.</p></div></section>
+<section class="panel score"><h2 id="pt">Team power</h2><div id="score"></div></section>
+</div></main>
+<section class="book"><div class="pb"><h2>The playbook</h2><p>All 35 passes. Daily and random boards call one easy pass, two medium and one hard. Or pick any four to draw up your own board.</p><div id="book"></div><div class="bar row"><button id="custom" disabled>Pick four passes</button><span id="cn"></span></div></div>
+<p class="fine">Career data runs to the current season. Awards and All-NBA run through 2024–25, titles through 2026. Player ratings and opponent strengths are this game’s own, based on each player’s best three seasons. Unofficial, not affiliated with the NBA.</p></section>
+<dialog id="tut" aria-labelledby="tut-h"><div class="dl"><div class="steps" id="tut-steps"></div><div class="art" id="tut-art"></div><h2 id="tut-h"></h2><p id="tut-p"></p><div class="row" style="justify-content:space-between;margin-top:14px"><button class="alt" id="tut-skip">Skip</button><button id="tut-next">Next</button></div></div></dialog>
+<dialog id="statsd" aria-labelledby="stats-h"><div class="dl"><h2 id="stats-h">Your stats</h2><div id="stats-body"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button id="stats-close">Close</button></div></div></dialog>
 <script>
